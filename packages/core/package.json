@@ -1,0 +1,18 @@
+{
+  "name": "@manitype/core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lógica pura compartida: motor de escritura, métricas, textos, teclados, gamificación, recomendaciones y antitrampas",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  }
+}

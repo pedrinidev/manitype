@@ -1,0 +1,30 @@
+{
+  "name": "@manitype/api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST + WebSocket de ManiType",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --conditions=development src/server.ts",
+    "build": "tsc -b",
+    "start": "node dist/server.js",
+    "db:migrate": "tsx --conditions=development src/db/cli.ts migrate",
+    "db:seed": "tsx --conditions=development src/db/cli.ts seed",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.14",
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/helmet": "^13.2.0",
+    "@fastify/rate-limit": "^11.2.2",
+    "@fastify/websocket": "^11.3.6",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "ws": "^8.22.1"
+  }
+}

@@ -1,0 +1,192 @@
+/* =====================================================================
+   ManiType · Pista de carreras (Typing Rally y carreras multijugador)
+   Escena ilustrada con colores propios, mezclados con el fondo del tema
+   para que encaje tanto en temas claros como oscuros.
+   ===================================================================== */
+.rt {
+  --rt-grass: color-mix(in srgb, #4fae4f 80%, var(--bg));
+  --rt-grass-dark: color-mix(in srgb, #2f7d34 82%, var(--bg));
+  --rt-asphalt: #3b3f47;
+  --rt-asphalt-2: #2f3239;
+  --rt-line: rgb(255 255 255 / 0.55);
+  --rt-car-width: 92px;
+  --rt-lane-height: 68px;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--rt-grass);
+  box-shadow: var(--shadow);
+  user-select: none;
+}
+.rt [hidden] { display: none !important; }
+
+/* Grada con público y banderines */
+.rt-stands {
+  position: relative;
+  height: 36px;
+  background:
+    radial-gradient(circle at 5px 7px, #ffd43b 2.4px, transparent 2.9px) 0 3px / 19px 12px,
+    radial-gradient(circle at 13px 8px, #74c0fc 2.4px, transparent 2.9px) 0 3px / 23px 12px,
+    radial-gradient(circle at 9px 5px, #ff8787 2.4px, transparent 2.9px) 0 3px / 29px 12px,
+    radial-gradient(circle at 15px 6px, #f8f9fa 2.2px, transparent 2.7px) 0 3px / 17px 12px,
+    linear-gradient(#545c6f, #3c4250 70%, #2f3440);
+}
+.rt-bunting { position: absolute; left: 0; right: 0; bottom: -10px; z-index: 1; display: flex; gap: 6px; overflow: hidden; padding-left: 4px; }
+.rt-bunting::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: rgb(255 255 255 / 0.6); }
+.rt-bunting i { flex: 0 0 auto; width: 0; height: 0; border-inline: 7px solid transparent; border-top: 10px solid #ff6b6b; }
+.rt-bunting i:nth-child(4n + 2) { border-top-color: #ffd43b; }
+.rt-bunting i:nth-child(4n + 3) { border-top-color: #4dabf7; }
+.rt-bunting i:nth-child(4n + 4) { border-top-color: #69db7c; }
+
+/* Asfalto con pianos rojos y blancos */
+.rt-road {
+  position: relative;
+  margin-top: 16px;
+  background: linear-gradient(180deg, var(--rt-asphalt), var(--rt-asphalt-2));
+  border-block: 6px solid transparent;
+  border-image: repeating-linear-gradient(90deg, #e03131 0 18px, #f8f9fa 18px 36px) 6;
+}
+.rt-start,
+.rt-finish { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.rt-start { left: var(--rt-start, 120px); width: 8px; opacity: 0.8; background: repeating-conic-gradient(#f8f9fa 0 25%, #1f2125 0 50%) 0 0 / 8px 8px; }
+.rt-finish { right: var(--rt-finish, 36px); width: 14px; background: repeating-conic-gradient(#f8f9fa 0 25%, #1f2125 0 50%) 0 0 / 14px 14px; }
+
+.rt-verge {
+  height: 22px;
+  background:
+    radial-gradient(circle at 14px 15px, var(--rt-grass-dark) 9px, transparent 9.5px) 0 0 / 74px 22px,
+    radial-gradient(circle at 46px 17px, var(--rt-grass-dark) 7px, transparent 7.5px) 0 0 / 74px 22px;
+}
+
+/* Carriles */
+.rt-lane { position: relative; height: var(--rt-lane-height); }
+.rt-lane + .rt-lane::before {
+  content: '';
+  position: absolute; inset: -1px 0 auto; height: 2px;
+  background: linear-gradient(90deg, var(--rt-line) 0 55%, transparent 55%) 0 0 / 36px 2px repeat-x;
+}
+.rt-lane.is-me { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, transparent), transparent 75%); }
+.rt-lane-num { position: absolute; left: 9px; top: 0; bottom: 0; display: flex; align-items: center; font: 700 0.85rem var(--font-mono); color: rgb(255 255 255 / 0.45); }
+.rt-lane.is-out .rt-runner { opacity: 0.45; filter: grayscale(1); }
+
+.rt-runner { position: absolute; left: 0; bottom: 3px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; will-change: transform; }
+.rt-label { display: flex; align-items: center; gap: 6px; margin: 0 0 1px 4px; white-space: nowrap; }
+.rt-tag {
+  display: inline-flex; align-items: baseline; gap: 5px;
+  max-width: 170px; overflow: hidden; text-overflow: ellipsis;
+  padding: 1px 8px; border-radius: var(--r-full);
+  font: 600 0.72rem var(--font-ui); color: #fff;
+  background: rgb(0 0 0 / 0.5);
+}
+.rt-tag small { font-size: 0.62rem; font-weight: 500; opacity: 0.8; }
+.rt-lane.is-me .rt-tag { background: var(--accent); color: var(--accent-contrast); }
+.rt-stat { font: 600 0.68rem var(--font-mono); color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
+
+/* Medalla tras la meta */
+.rt-place {
+  position: absolute; right: 6px; top: 0; bottom: 0; margin-block: auto;
+  width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
+  font: 700 0.8rem var(--font-mono); background: #f1f3f5; color: #343a40;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+  animation: pop 420ms var(--ease);
+}
+
+/* Coche (SVG de perfil) */
+.car { display: block; width: var(--rt-car-width); height: auto; overflow: visible; }
+.car-body { fill: var(--car, var(--accent)); }
+.car-shade { fill: color-mix(in srgb, var(--car, var(--accent)) 68%, #000); }
+.car-arch { fill: color-mix(in srgb, var(--car, var(--accent)) 35%, #000); }
+.car-trim { fill: color-mix(in srgb, var(--car, var(--accent)) 50%, #111); }
+.car-stripe { fill: rgb(255 255 255 / 0.85); }
+.car-glass { fill: #a5d8ff; }
+.car-shine { fill: rgb(255 255 255 / 0.6); }
+.car-helmet { fill: #f8f9fa; }
+.car-visor { fill: #212529; }
+.car-roundel { fill: #fff; }
+.car-number { font: 700 9px var(--font-mono); text-anchor: middle; fill: #1f2125; }
+.car-light { fill: #ffe066; }
+.car-tail { fill: #ff6b6b; }
+.car-tire { fill: #1d1f24; }
+.car-rim { fill: #ced4da; }
+.car-spokes { fill: none; stroke: #868e96; stroke-width: 1.6; }
+.car-hub { fill: #495057; }
+.car-shadow { fill: rgb(0 0 0 / 0.32); }
+
+/* Movimiento: suspensión, humo y estela de velocidad */
+.rt-runner.is-moving .car-chassis { animation: car-bounce 240ms ease-in-out infinite alternate; }
+@keyframes car-bounce { to { transform: translateY(-1.3px); } }
+.rt-puffs { position: absolute; left: 2px; bottom: 14px; }
+.rt-puffs i { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: rgb(255 255 255 / 0.6); opacity: 0; }
+.rt-runner.is-moving .rt-puffs i { animation: car-puff 700ms ease-out infinite; }
+.rt-runner.is-moving .rt-puffs i:nth-child(2) { animation-delay: 230ms; }
+.rt-runner.is-moving .rt-puffs i:nth-child(3) { animation-delay: 460ms; }
+@keyframes car-puff {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0.7; }
+  100% { transform: translate(-28px, -8px) scale(1.7); opacity: 0; }
+}
+.rt-runner.is-fast::before {
+  content: '';
+  position: absolute; right: calc(100% - 8px); bottom: 14px; width: 64px; height: 16px;
+  background: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.4) 0 2px, transparent 2px 5px);
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+
+/* Semáforo de salida */
+.rt-lights {
+  position: absolute; left: 50%; top: 50%; z-index: 5;
+  translate: -50% -42%;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-radius: 18px;
+  background: #1b1d22; border: 2px solid #3a3f48;
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.5);
+}
+.rt-lights i { width: 26px; height: 26px; border-radius: 50%; background: #3b1f22; box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.7); transition: background 120ms, box-shadow 120ms; }
+.rt-lights strong { min-width: 2.4ch; font: 800 1.6rem var(--font-mono); color: #fff; text-align: center; }
+.rt-lights[data-step='1'] i:nth-child(-n + 1),
+.rt-lights[data-step='2'] i:nth-child(-n + 2),
+.rt-lights[data-step='3'] i:nth-child(-n + 3) { background: #ff3b3b; box-shadow: 0 0 16px #ff3b3b, inset 0 -2px 4px rgb(0 0 0 / 0.3); }
+.rt-lights[data-step='4'] i { background: #2ee66b; box-shadow: 0 0 18px #2ee66b; }
+.rt-lights[data-step='4'] strong { color: #2ee66b; }
+
+/* Typing Rally: selector de nivel (de verde a rojo) y distancia */
+.game-setup { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: 100%; max-width: 640px; }
+.rally-levels { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.rally-level {
+  --hue: calc(140 - var(--tier) * 15);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 2px; border-radius: var(--r-sm);
+  border: 1px solid hsl(var(--hue) 60% 45% / 0.45);
+  background: hsl(var(--hue) 70% 50% / 0.12);
+  color: var(--text); cursor: pointer;
+  transition: transform 120ms var(--ease), background 120ms, box-shadow 120ms;
+}
+.rally-level strong { font: 700 1.05rem var(--font-mono); }
+.rally-level small { font: 500 0.62rem var(--font-mono); color: var(--text-muted); white-space: nowrap; }
+.rally-level:hover { transform: translateY(-2px); }
+.rally-level[aria-checked='true'] { background: hsl(var(--hue) 62% 28%); border-color: transparent; color: #fff; box-shadow: 0 6px 16px hsl(var(--hue) 60% 40% / 0.4); transform: translateY(-2px); }
+.rally-level[aria-checked='true'] small { color: #fff; }
+.rally-level-info { margin: 0; text-align: center; color: var(--text-muted); }
+.rally-level-info strong { color: var(--text); }
+
+/* Typing Rally y carreras */
+.rally-stage { min-height: 150px; }
+.race-page .rt { margin-bottom: var(--space-5); }
+.race-page .race-stage:not(:empty) { margin-bottom: var(--space-5); }
+.race-controls > * + * { margin-top: var(--space-3); }
+.podium-list li.is-me { outline: 2px solid var(--accent); }
+
+@media (max-width: 640px) {
+  .rally-levels { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .rt { --rt-car-width: 64px; --rt-lane-height: 54px; }
+  .rt-tag { max-width: 110px; font-size: 0.66rem; }
+  .rt-stat { display: none; }
+  .rt-lights i { width: 20px; height: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-runner.is-moving .car-chassis,
+  .rt-runner.is-moving .rt-puffs i,
+  .rt-place { animation: none; }
+  .rt-runner.is-fast::before { display: none; }
+}

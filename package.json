@@ -1,0 +1,35 @@
+{
+  "name": "manitype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ManiType — plataforma de aprendizaje, práctica y competición de mecanografía",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w @manitype/core && npm run build -w @manitype/api && npm run build -w @manitype/web",
+    "start": "npm run start -w @manitype/api",
+    "typecheck": "tsc -b packages/core apps/api && tsc -p apps/web --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test -c apps/web/playwright.config.ts",
+    "db:migrate": "npm run db:migrate -w @manitype/api",
+    "db:seed": "npm run db:seed -w @manitype/api",
+    "db:up": "docker compose up -d db",
+    "check:secrets": "node scripts/check-secrets.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^24.19.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

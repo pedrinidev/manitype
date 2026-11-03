@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.data/
+*.log
+.DS_Store
+coverage/
+apps/web/test-results/
+apps/web/playwright-report/
+*.tsbuildinfo
+
+# Secretos y datos locales (nunca al repositorio)
+*.pem
+*.key
+*.p12
+*.crt
+secrets/
+.claude/settings.local.json
+
+# Editores y caché
+.vscode/
+.idea/
+.cache/

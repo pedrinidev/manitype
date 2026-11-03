@@ -1,0 +1,135 @@
+/* =====================================================================
+   ManiType · Cometas de Palabras
+   Cielo ilustrado con nubes que se desplazan, sol, colinas y cometas con la
+   palabra en el centro. Adaptado para personas con globofobia: sin globos,
+   sin estallidos ni confeti y sin sacudidas; las cometas se atrapan con un
+   giro suave y unos destellos.
+   ===================================================================== */
+.kt-sky {
+  position: relative;
+  overflow: hidden;
+  height: min(62vh, 520px);
+  min-height: 380px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, #5cb8ff 82%, var(--bg)) 0%,
+    color-mix(in srgb, #a9dcff 82%, var(--bg)) 62%,
+    color-mix(in srgb, #e3f4ff 82%, var(--bg)) 100%);
+  box-shadow: var(--shadow);
+  user-select: none;
+  cursor: text;
+}
+
+.kt-sun {
+  position: absolute; top: 26px; right: 34px; width: 74px; height: 74px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fff7c2, #ffd43b 55%, #fab005);
+  box-shadow: 0 0 40px 12px rgb(255 212 59 / 0.45);
+}
+
+/* Nubes: un óvalo y dos círculos, desplazándose sin parar */
+.kt-cloud {
+  --y: 60px; --scale: 1; --dur: 70s; --delay: 0s;
+  position: absolute; top: var(--y); left: -180px;
+  width: 130px; height: 38px; border-radius: 40px;
+  background: rgb(255 255 255 / 0.9);
+  scale: var(--scale);
+  animation: kt-drift var(--dur) linear var(--delay) infinite;
+}
+.kt-cloud::before, .kt-cloud::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
+.kt-cloud::before { width: 56px; height: 56px; left: 18px; top: -28px; }
+.kt-cloud::after { width: 42px; height: 42px; left: 62px; top: -18px; }
+.kt-cloud-0 { --y: 70px; --dur: 64s; --delay: -10s; }
+.kt-cloud-1 { --y: 160px; --scale: 0.7; --dur: 82s; --delay: -50s; }
+.kt-cloud-2 { --y: 250px; --scale: 1.2; --dur: 96s; --delay: -30s; opacity: 0.8; }
+.kt-cloud-3 { --y: 40px; --scale: 0.55; --dur: 58s; --delay: -40s; opacity: 0.85; }
+@keyframes kt-drift { to { translate: calc(100cqw + 360px) 0; } }
+.kt-sky { container-type: inline-size; }
+
+.kt-hills {
+  position: absolute; left: -10%; right: -10%; bottom: -1px; height: 70px;
+  background:
+    radial-gradient(60% 120% at 20% 100%, color-mix(in srgb, #51cf66 85%, var(--bg)) 60%, transparent 61%),
+    radial-gradient(55% 110% at 75% 100%, color-mix(in srgb, #40c057 85%, var(--bg)) 60%, transparent 61%),
+    radial-gradient(40% 90% at 50% 100%, color-mix(in srgb, #69db7c 85%, var(--bg)) 60%, transparent 61%);
+}
+
+/* Cometa: SVG + palabra centrada en el cruce de las varillas */
+.kt-kite { position: absolute; top: 0; left: 0; z-index: 1; will-change: transform; transform-origin: 50% 30%; }
+.kt-shape { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.16)); }
+.kt-dark { fill: var(--kite); }
+.kt-light { fill: color-mix(in srgb, var(--kite) 55%, #fff); }
+.kt-edge { fill: none; stroke: color-mix(in srgb, var(--kite) 60%, #000); stroke-width: 1.6; stroke-linejoin: round; }
+.kt-spar { fill: none; stroke: #8a6a3d; stroke-width: 2; stroke-linecap: round; }
+.kt-heart { fill: #ff6b6b; stroke: #fff; stroke-width: 1.5; }
+.kt-string { fill: none; stroke: color-mix(in srgb, var(--text-faint) 70%, #fff); stroke-width: 1.6; }
+.kt-bow-a { fill: var(--kite); }
+.kt-bow-b { fill: color-mix(in srgb, var(--kite) 55%, #fff); }
+/* La cola ondea con el viento (giro desde el extremo inferior de la cometa) */
+.kt-tail { transform-origin: 50px 122px; animation: kt-tail 1.6s ease-in-out infinite alternate; }
+@keyframes kt-tail { from { rotate: -9deg; } to { rotate: 9deg; } }
+.kt-word {
+  position: absolute; left: 50%; top: 27%; translate: -50% -50%;
+  display: flex; padding: 3px 8px; border-radius: 9px;
+  background: rgb(0 0 0 / 0.36);
+  font: 700 19px var(--font-mono); color: #fff; letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35); white-space: nowrap;
+}
+.kt-word span.done { background: #fff; color: #1d1f24; text-shadow: none; border-radius: 3px; }
+.kt-word.wiggle { animation: kt-wiggle 300ms ease-in-out; }
+@keyframes kt-wiggle { 30% { rotate: -4deg; } 70% { rotate: 4deg; } }
+.kt-kite.is-target { z-index: 2; }
+.kt-kite.is-target .kt-shape { filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.95)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.2)); }
+.kt-kite.is-target .kt-word { background: rgb(0 0 0 / 0.5); outline: 2px solid #fff; }
+/* Atrapada: un giro suave hacia arriba mientras se desvanece (sin estallido) */
+.kt-kite.is-caught { animation: kt-catch 620ms ease-in-out forwards; }
+@keyframes kt-catch { to { rotate: 200deg; scale: 0.35; opacity: 0; translate: 0 -30px; } }
+
+/* Destellos y puntos */
+.kt-sparkles { position: absolute; z-index: 3; width: 0; height: 0; pointer-events: none; }
+.kt-sparkles i {
+  position: absolute; left: -7px; top: -10px; font-size: 15px; font-style: normal;
+  text-shadow: 0 0 6px rgb(255 255 255 / 0.9);
+  animation: kt-sparkle 1s ease-out forwards;
+}
+@keyframes kt-sparkle {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
+}
+.kt-points {
+  position: absolute; left: 0; top: 0; translate: -50% -50%;
+  font: 800 1.3rem var(--font-mono); color: #fff; white-space: nowrap;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  animation: kt-float 1s ease-out forwards;
+}
+@keyframes kt-float { 0% { transform: translateY(0) scale(0.85); opacity: 0; } 20% { opacity: 1; transform: translateY(-8px); } 100% { transform: translateY(-46px); opacity: 0; } }
+
+/* Cartel de oleada */
+.kt-banner {
+  position: absolute; left: 50%; top: 42%; z-index: 4; translate: -50% -50%;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 14px 26px; border-radius: var(--r-lg);
+  background: rgb(255 255 255 / 0.88); color: #1d1f24; text-align: center;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.18);
+  opacity: 0; pointer-events: none; transition: opacity 250ms;
+}
+.kt-banner.show { animation: pop 420ms var(--ease); opacity: 1; }
+.kt-banner strong { font-size: 1.6rem; }
+.kt-banner span { font-size: 0.95rem; color: #495057; max-width: 34ch; }
+
+.game-kites .kt-combo b { transition: color 150ms; }
+.game-kites .kt-combo.is-on b { color: var(--accent); }
+.game-kites .hearts { color: #ff4d6d; letter-spacing: 2px; }
+
+@media (max-width: 640px) {
+  .kt-sky { height: 56vh; min-height: 340px; }
+  .kt-word { font-size: 16px; }
+  .kt-sun { width: 52px; height: 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-cloud { animation: none; left: 10%; }
+  .kt-tail { animation: none; }
+  .kt-sparkles i, .kt-points, .kt-kite.is-caught, .kt-word.wiggle { animation-duration: 1ms; }
+}
