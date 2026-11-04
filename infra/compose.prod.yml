@@ -1,0 +1,94 @@
+# Producción — se ejecuta EN EL DROPLET, en /srv/manitype.
+#
+# El droplet no construye nada: descarga la imagen que GitHub Actions publicó
+# en GHCR (.github/workflows/deploy.yml) y la levanta. Construir allí —npm ci,
+# Vite, tsc— le costaría cientos de MB a un droplet de 1 GB que comparte con
+# el portafolio, justo mientras el portafolio sigue sirviendo.
+#
+# Comparte máquina con pedrinidev.com, y de ahí salen tres reglas:
+#
+# 1. NINGÚN puerto publicado. Docker salta las reglas de ufw: un `3000:3000`
+#    dejaría ManiType abierto a internet por http, sin pasar por TLS. Al
+#    contenedor solo llega el Nginx del portafolio, por la red compartida.
+# 2. Topes de memoria. Si algo se desboca, el OOM killer se lleva a ESTE
+#    contenedor y no a los procesos del portafolio.
+# 3. La red del portafolio (`mysite_internal`) tiene que existir antes: la
+#    crea su propio compose. Por eso se declara `external`.
+
+name: manitype
+
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: manitype-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-manitype}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en /srv/manitype/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-manitype}
+    # 64 MB de caché contienen entera una base de pocos MB; la app abre como
+    # mucho 10 conexiones. Medido con carga extrema: 53 MiB de pico.
+    command: ['postgres', '-c', 'shared_buffers=64MB', '-c', 'max_connections=30']
+    volumes:
+      - pgdata:/var/lib/postgresql
+    networks: [datos]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          memory: 160M
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '3' }
+
+  app:
+    image: ${MANITYPE_IMAGE:?Falta MANITYPE_IMAGE. La escribe el despliegue en /srv/manitype/.env}
+    container_name: manitype-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      DB_DRIVER: pg
+      DATABASE_URL: postgres://${POSTGRES_USER:-manitype}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-manitype}
+      APP_ORIGINS: https://manitype.pedrinidev.com
+      # Detrás de Nginx con TLS: cookies Secure y la IP del cliente desde la
+      # cabecera que Nginx SOBRESCRIBE (ver el bloque de ManiType en site.conf).
+      COOKIE_SECURE: 'true'
+      TRUST_PROXY: 'true'
+      # El portafolio con y sin www: los dos sirven el sitio y no se redirigen.
+      FRAME_ANCESTORS: ${FRAME_ANCESTORS:?Define FRAME_ANCESTORS en /srv/manitype/.env}
+      SEED_ADMIN_USERNAME: ${SEED_ADMIN_USERNAME:-}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      # Montón de V8 por debajo del tope del contenedor (ver docker-compose.yml).
+      NODE_OPTIONS: --max-old-space-size=192
+    networks:
+      datos:
+      portafolio:
+        # El nombre con el que lo encuentra el Nginx del portafolio.
+        aliases: [manitype-app]
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '3' }
+
+networks:
+  # Solo la app y su base: Postgres no se ve desde la red del portafolio.
+  datos:
+  portafolio:
+    external: true
+    name: mysite_internal
+
+volumes:
+  pgdata:

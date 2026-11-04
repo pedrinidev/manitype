@@ -215,6 +215,10 @@
   color: var(--text);
   font-size: 0.93rem;
 }
+/* El `display` de `.notice` le gana al `[hidden]` del navegador: la caja de
+   errores de entrar y registrarse, que nace oculta, se veía igual como una
+   barra rosa vacía sobre el formulario (QA). */
+.notice[hidden] { display: none; }
 .notice svg { color: var(--accent-2); }
 .notice-warning { background: color-mix(in srgb, var(--warning) 10%, var(--surface)); border-color: color-mix(in srgb, var(--warning) 35%, var(--border)); }
 .notice-warning svg { color: var(--warning); }

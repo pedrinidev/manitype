@@ -120,8 +120,14 @@ const LessonPage: PageFactory = async ({ params }) => {
         caretStyle: getState().prefs.caretStyle,
         sound: getState().prefs.soundEnabled,
         keyboard,
+        // La cabecera de la lección se pliega durante TODO el intento: desde
+        // la primera tecla hasta la evaluación. No se ata a `is-typing`
+        // porque esa clase se apaga al pausar (Esc) y al reiniciar (Tab), y
+        // la página entera saltaba ~400 px en cada pausa.
+        onStart: () => root.classList.add('is-practicing'),
         onRestart: () => void startExercise(),
         onFinish: async (finish) => {
+          root.classList.remove('is-practicing');
           keyboardWrap.hidden = true;
           replace(stage, spinner(t('results.saving')));
           const outcome = await completeRun(prepared, finish);
@@ -143,9 +149,53 @@ const LessonPage: PageFactory = async ({ params }) => {
         },
       });
       replace(stage, h('p', { class: 'muted' }, t('learn.exercise', { n: currentIndex + 1, total: lesson.exercises.length })), box.el);
+      revealKeyboard();
     } catch (error) {
+      // Con la cabecera plegada no habría migas para volver a las lecciones.
+      root.classList.remove('is-practicing');
       replace(stage, errorState(error, () => void startExercise()));
     }
+  }
+
+  /* Objetivo e instrucciones, PLEGADOS al entrar.
+     Abiertos, las dos tarjetas ocupaban cerca de 300 px por encima del
+     ejercicio y el teclado guía caía bajo la línea de flotación — también
+     dentro del portafolio, donde ManiType se ve a pantalla completa. Se
+     despliegan con un botón; la meta sigue a la vista junto a las insignias.
+     Se usa `hidden` y no un pliegue animado: plegado, el contenido sale
+     también del árbol de accesibilidad. */
+  const infoId = `lesson-info-${lesson.id}`;
+  const info = h(
+    'div',
+    { class: 'grid-2 lesson-info-grid', hidden: true, attrs: { id: infoId } },
+    h('div', { class: 'card' }, h('h2', null, icon('target', 18), t('learn.objective')), h('p', null, lesson.objective), h('p', { class: 'muted' }, t('learn.targets', { wpm: lesson.targetWpm, acc: lesson.minAccuracy }))),
+    h('div', { class: 'card' }, h('h2', null, icon('book', 18), t('learn.instructions')), h('p', null, lesson.instructions), lesson.newKeys ? [h('h3', null, t('learn.newKeys')), keyChips(lesson.newKeys, layout)] : null),
+  );
+  const infoToggle = h(
+    'button',
+    {
+      class: 'lesson-info-toggle',
+      attrs: { type: 'button', 'aria-expanded': 'false', 'aria-controls': infoId },
+      onClick: () => {
+        info.hidden = !info.hidden;
+        infoToggle.setAttribute('aria-expanded', String(!info.hidden));
+      },
+    },
+    icon('book', 16),
+    t('learn.aboutLesson'),
+    icon('arrowRight', 14),
+  );
+  const practice = h('div', { class: 'lesson-practice section' }, stepper, stage);
+
+  /** Si el teclado guía no cabe, sube el ejercicio hasta debajo de la cabecera.
+   *  Solo cuando hace falta: en una pantalla alta no se mueve nada. Sin
+   *  animación, porque coincide con el momento en que el ejercicio sustituye
+   *  al indicador de carga y un desplazamiento suave ahí parece un tirón. */
+  function revealKeyboard(): void {
+    requestAnimationFrame(() => {
+      if (keyboardWrap.hidden) return;
+      if (keyboardWrap.getBoundingClientRect().bottom > window.innerHeight) practice.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
   }
 
   root.append(
@@ -157,16 +207,20 @@ const LessonPage: PageFactory = async ({ params }) => {
     h(
       'header',
       { class: 'lesson-head' },
-      h('div', { class: 'row' }, h('span', { class: `badge tier-badge tier-${lesson.level}` }, t(`tiers.${lesson.level}` as MessageKey)), h('span', { class: 'badge' }, t(`categories.${lesson.category}` as MessageKey))),
+      h(
+        'div',
+        { class: 'row lesson-meta' },
+        h('span', { class: `badge tier-badge tier-${lesson.level}` }, t(`tiers.${lesson.level}` as MessageKey)),
+        h('span', { class: 'badge' }, t(`categories.${lesson.category}` as MessageKey)),
+        // La meta queda a la vista aunque las tarjetas estén plegadas: es lo
+        // único de ellas que se consulta mientras se practica.
+        h('span', { class: 'muted lesson-target' }, t('learn.targets', { wpm: lesson.targetWpm, acc: lesson.minAccuracy })),
+        infoToggle,
+      ),
       h('h1', null, lesson.title),
     ),
-    h(
-      'div',
-      { class: 'grid-2 lesson-info-grid' },
-      h('div', { class: 'card' }, h('h2', null, icon('target', 18), t('learn.objective')), h('p', null, lesson.objective), h('p', { class: 'muted' }, t('learn.targets', { wpm: lesson.targetWpm, acc: lesson.minAccuracy }))),
-      h('div', { class: 'card' }, h('h2', null, icon('book', 18), t('learn.instructions')), h('p', null, lesson.instructions), lesson.newKeys ? [h('h3', null, t('learn.newKeys')), keyChips(lesson.newKeys, layout)] : null),
-    ),
-    h('div', { class: 'lesson-practice section' }, stepper, stage),
+    info,
+    practice,
     keyboardWrap,
   );
   void startExercise();

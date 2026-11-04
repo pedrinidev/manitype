@@ -4,6 +4,22 @@ services:
   db:
     image: postgres:18-alpine
     restart: unless-stopped
+    # Comparte droplet con el portafolio (1 GB): con tope, si algo se desboca
+    # el OOM killer se lleva a ESTE contenedor y no a los procesos del otro
+    # sitio. Medido con carga extrema (25 clientes, 6.700 peticiones/s):
+    # 96 MiB de pico con la configuración por defecto.
+    #
+    # El tope exige bajar `shared_buffers`: por defecto Postgres reserva
+    # 128 MB solo de caché y, al llenarla, chocaría con los 160 MB y lo
+    # matarían a mitad de una partida. Con la base de ManiType —unos pocos
+    # MB— 64 MB de caché la contienen entera. Y la app abre como mucho 10
+    # conexiones (pg.Pool max 10): 30 dejan margen para la carga inicial y
+    # una sesión de psql, sin reservar memoria para 100.
+    command: ['postgres', '-c', 'shared_buffers=64MB', '-c', 'max_connections=30']
+    deploy:
+      resources:
+        limits:
+          memory: 160M
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-manitype}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env (copia .env.example)}
@@ -35,11 +51,29 @@ services:
       APP_ORIGINS: ${APP_ORIGINS:-http://localhost:3000}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Quién puede mostrar ManiType dentro de un marco (ver .env.example).
+      # Sin esta línea, el valor del .env NO llega al contenedor: compose solo
+      # pasa las variables que se nombran aquí, y la app arrancaría con la
+      # lista vacía —`frame-ancestors 'none'`— bloqueando el marco del sitio
+      # que la incrusta aunque el .env diga otra cosa (lo encontró el QA).
+      FRAME_ANCESTORS: ${FRAME_ANCESTORS:-}
+      # El montón de V8 por debajo del tope del contenedor: sin esto, Node
+      # dimensiona su montón según la memoria de la máquina, no la del
+      # contenedor, y crecería hasta que el OOM killer lo cortara en seco en
+      # vez de recoger basura antes. 192 de montón + código y búferes caben
+      # en los 256 del tope.
+      NODE_OPTIONS: --max-old-space-size=192
       SEED_ADMIN_USERNAME: ${SEED_ADMIN_USERNAME:-}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
     ports:
       - '${APP_PORT:-3000}:3000'
+    # Medido con carga extrema: 198 MiB de pico (Node retiene montón tras
+    # picos de tráfico; ver el comentario de NODE_OPTIONS).
+    deploy:
+      resources:
+        limits:
+          memory: 256M
 
 volumes:
   pgdata:

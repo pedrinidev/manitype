@@ -31,7 +31,7 @@ Estado a 2026-11-02. "Probado" significa cubierto por pruebas automáticas (ver 
 
 | Funcionalidad | Situación | Siguiente paso |
 |---|---|---|
-| Recuperación de contraseña por email | No implementada: requiere un proveedor de correo (SMTP) que no forma parte del entorno. | Añadir servicio de email y tokens de un solo uso con caducidad. |
+| Recuperación de contraseña por email | No implementada: requiere un proveedor de correo (SMTP) que no forma parte del entorno. La interfaz ya no la promete y avisa al elegir la contraseña. | Añadir servicio de email y tokens de un solo uso con caducidad. |
 | Importar el historial de invitado al registrarse | No implementado a propósito: esos resultados no tienen sesión emitida por el servidor y no son verificables. | Opcional: importarlos como "no verificados", fuera de rankings y logros. |
 | Validación de juegos por replay | Solo plausibilidad (puntos por carácter, WPM, volumen). Los juegos no alimentan los rankings de pruebas. | Motor de juego determinista con semilla y registro de pulsaciones verificado en el servidor. |
 | XP de resultados aprobados tras revisión | Al aprobar un resultado marcado entra en rankings, pero no se otorga XP retroactiva. | Recalcular XP y logros al aprobar. |

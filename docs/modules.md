@@ -55,7 +55,7 @@ Patrón de componentes sin framework: cada página es una función `PageFactory`
 
 | Capa | Carpeta | Contenido |
 |---|---|---|
-| Núcleo de app | `src/app` | `router` (History API + carga diferida), `store` (estado controlado: usuario, preferencias), `layout`, `routes`, `guestData` (datos de invitado en `localStorage`), `permissions`. |
+| Núcleo de app | `src/app` | `router` (History API + carga diferida), `store` (estado controlado: usuario, preferencias), `layout`, `routes`, `guestData` (datos de invitado en `localStorage`), `permissions`, `embed` (avisa a la página contenedora de cada cambio de pantalla cuando ManiType está dentro de un marco). |
 | Librerías | `src/lib` | `dom`, `api` (cliente HTTP con CSRF), `i18n` (claves tipadas), `format`, `storage`. |
 | Servicios | `src/services` | Único punto de consumo de la API (`api.ts`) y tipos de respuesta (`types.ts`). |
 | Componentes | `src/components` | `TypingBox`, `Keyboard`, `inputCapture`, `Chart` (SVG), `ui` (modal, toast, controles, avatares), `icons`. |

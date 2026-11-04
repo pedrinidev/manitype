@@ -106,8 +106,34 @@
 .lesson-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .lesson-info strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lesson-info .muted { font-size: 0.82rem; }
-.lesson-head { margin-bottom: var(--space-5); }
-.lesson-head h1 { margin-top: var(--space-3); }
+.lesson-head { margin-bottom: var(--space-4); }
+/* Título compacto: la lección es una página para practicar, no una portada.
+   A 3 rem el título y su aire empujaban el teclado guía fuera de la
+   pantalla antes de empezar a escribir. */
+.lesson-head h1 { margin-top: var(--space-2); font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+.lesson-meta .lesson-target { font-size: 0.85rem; }
+.lesson-info-toggle {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--border); border-radius: var(--r-full);
+  background: var(--surface); color: var(--text-muted);
+  font: inherit; font-size: 0.85rem; cursor: pointer;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+.lesson-info-toggle:hover { color: var(--text); border-color: var(--border-strong); }
+/* La flecha apunta hacia abajo plegado y hacia arriba desplegado. */
+.lesson-info-toggle svg:last-child { transform: rotate(90deg); transition: transform var(--t-fast); }
+.lesson-info-toggle[aria-expanded='true'] svg:last-child { transform: rotate(-90deg); }
+/* `.grid-2` declara `display: grid`, que le gana al `[hidden]` del
+   navegador: sin esto, las tarjetas «plegadas» seguirían a la vista. */
+.lesson-info-grid[hidden] { display: none; }
+.lesson-info-grid:not([hidden]) { margin-bottom: var(--space-2); }
+/* Sin las tarjetas en medio, la separación de `.section` sobraba. */
+.lesson-practice.section { margin-top: var(--space-5); }
+/* Al subir el ejercicio para que quepa el teclado, que no quede bajo la
+   cabecera fija. */
+.lesson-practice { scroll-margin-top: calc(var(--header-h) + var(--space-3)); }
 .lesson-info-grid h2 { display: flex; align-items: center; gap: var(--space-2); font-size: 1.1rem; }
 .key-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .key-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: var(--r-full); background: color-mix(in srgb, var(--finger) 15%, var(--surface-2)); font-size: 0.85rem; }
@@ -117,6 +143,79 @@
 .step.done { background: color-mix(in srgb, var(--success) 18%, var(--surface)); color: var(--success); border-color: transparent; }
 .step.active { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .lesson-keyboard { margin-top: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+/* Mismo caso que la rejilla: el `display: flex` de arriba le ganaba al
+   `hidden` que LessonPage pone al mostrar la evaluación, y el teclado seguía
+   a la vista bajo los resultados (QA). */
+.lesson-keyboard[hidden] { display: none; }
+@media (max-height: 800px) and (min-width: 761px) {
+  .lesson-keyboard { margin-top: var(--space-4); gap: var(--space-2); }
+}
+@media (max-height: 680px) and (min-width: 761px) {
+  .lesson-keyboard { margin-top: var(--space-3); }
+}
+
+/* El teclado guía caía bajo la línea de flotación.
+   La cabecera de la lección —migas, título y las dos tarjetas— ocupa cerca
+   de 400 px, y en un portátil eso empuja el teclado fuera de la pantalla
+   justo cuando se empieza a necesitar: había que bajar a buscarlo.
+
+   Durante el intento, esa cabecera se PLIEGA de verdad en vez de solo
+   atenuarse como en el speed test (`.is-typing .test-config`). Atenuar deja
+   el hueco ocupado, y el hueco es justo el problema aquí.
+
+   La clase es `.is-practicing`, que pone LessonPage con la primera tecla y
+   quita al salir la evaluación. No `.is-typing`: esa se apaga al pausar y
+   al reiniciar, y la página saltaba ~400 px en cada pausa (QA). */
+.lesson-page .breadcrumb,
+.lesson-info-grid {
+  overflow: hidden;
+  /* `max-height` y no `height`: la altura real depende de cuánto texto
+     traiga la lección. Medido en las 60 lecciones: la rejilla más alta
+     ocupa 762 px (lección 2, a 360 px de ancho). La cota deja margen; si
+     una lección nueva la superara, se recortaría en reposo. */
+  max-height: 60rem;
+  transition:
+    max-height 380ms var(--ease),
+    opacity 240ms var(--ease),
+    margin 380ms var(--ease);
+}
+.lesson-head {
+  transition: margin 380ms var(--ease);
+}
+.lesson-page.is-practicing .breadcrumb,
+.is-practicing .lesson-info-grid {
+  max-height: 0;
+  margin-bottom: 0;
+  opacity: 0;
+}
+/* El título se queda, pero pequeño: da contexto de qué lección es sin
+   gastar los 89 px que gasta en reposo. */
+.is-practicing .lesson-head {
+  margin-bottom: var(--space-3);
+}
+.is-practicing .lesson-head .row {
+  display: none;
+}
+.is-practicing .lesson-head h1 {
+  margin-top: 0;
+  font-size: 1.25rem;
+  transition: font-size 380ms var(--ease);
+}
+/* La rejilla plegada deja de aportar altura, así que su separación con la
+   práctica sobra: sin esto quedarían 32 px de aire sobre el ejercicio. */
+.is-practicing .lesson-practice.section {
+  margin-top: var(--space-4);
+}
+
+/* Quien pidió menos movimiento recibe el mismo resultado, de golpe. */
+@media (prefers-reduced-motion: reduce) {
+  .lesson-page .breadcrumb,
+  .lesson-info-grid,
+  .lesson-head,
+  .is-practicing .lesson-head h1 {
+    transition: none;
+  }
+}
 .evaluation.passed { border-color: color-mix(in srgb, var(--success) 40%, var(--border)); }
 .evaluation.failed { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
 .evaluation h2 { margin: 0; }

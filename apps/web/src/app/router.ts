@@ -6,6 +6,7 @@ import type { Role } from '@manitype/core';
 import { clear, h } from '../lib/dom';
 import { t, type MessageKey } from '../lib/i18n';
 import { getState } from './store';
+import { announceRoute } from './embed';
 
 export interface PageContext {
   params: Record<string, string>;
@@ -130,6 +131,9 @@ function mount(page: Page, title: string): void {
   clear(outlet);
   outlet.appendChild(page.el);
   document.title = `${title} · ManiType`;
+  // Si estamos dentro de un marco, la barra del navegador es la de fuera:
+  // se le dice dónde estamos para que la refleje (ver embed.ts).
+  announceRoute(document.title);
   window.scrollTo({ top: 0 });
   const heading = outlet.querySelector('h1');
   if (heading) {

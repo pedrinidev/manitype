@@ -1,0 +1,150 @@
+# Despliegue a producción (manitype.pedrinidev.com).
+#
+# Mismo esquema que el portafolio (pedrinidev.com), con el que comparte
+# droplet:
+#
+#   1. Calidad en verde (nada roto sale)
+#   2. Construir la imagen AQUÍ y publicarla en GHCR
+#   3. El droplet solo la descarga y la levanta
+#
+# Construir en el droplet —npm ci, Vite, tsc— gastaría cientos de MB de un
+# servidor de 1 GB mientras el portafolio sigue sirviendo. Ver
+# infra/compose.prod.yml.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  # Sin cancelar a medias: un despliegue cortado deja la app a medio arrancar.
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  # ── 1. ¿Hay servidor? ───────────────────────────────────────────
+  # Sin los secretos, el paso de SSH fallaría con un error de conexión que no
+  # explica nada. Así la ejecución valida la calidad y dice que no despliega.
+  servidor:
+    name: ¿Hay servidor configurado?
+    runs-on: ubuntu-latest
+    outputs:
+      listo: ${{ steps.comprobar.outputs.listo }}
+    steps:
+      - id: comprobar
+        run: |
+          if [ -n "${{ secrets.DROPLET_HOST }}" ]; then
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=false" >> "$GITHUB_OUTPUT"
+            echo "Sin DROPLET_HOST: se valida la calidad y no se despliega."
+          fi
+
+  # ── 2. Calidad ──────────────────────────────────────────────────
+  quality:
+    name: Calidad
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        run: npm run typecheck
+      - name: Pruebas unitarias e integración
+        run: npm test
+      - name: Sin secretos en el código
+        run: npm run check:secrets
+
+  # ── 3. Imagen ───────────────────────────────────────────────────
+  build:
+    name: Construir la imagen
+    needs: [servidor, quality]
+    if: needs.servidor.outputs.listo == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ref: ${{ steps.meta.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: meta
+        name: Calcular nombre y versión de la imagen
+        run: |
+          IMAGE=$(echo "${{ env.REGISTRY }}/${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          VERSION="$(date -u +%Y.%m.%d)-$(echo "${{ github.sha }}" | cut -c1-7)"
+          echo "ref=$IMAGE:$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publicando: $IMAGE:$VERSION"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # UNA etiqueta y sin `latest`: cada arranque en el droplet nombra la
+      # versión exacta o falla. Con `latest`, un `up -d` hecho a mano puede
+      # arrancar en silencio una imagen vieja.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.ref }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ── 4. Desplegar ────────────────────────────────────────────────
+  deploy:
+    name: Desplegar en el droplet
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Actualizar ManiType
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DROPLET_HOST }}
+          username: ${{ secrets.DROPLET_USER }}
+          key: ${{ secrets.DROPLET_SSH_KEY }}
+          script_stop: true
+          script: |
+            cd /srv/manitype
+
+            # La versión queda ESCRITA en el .env: cualquier `up -d` posterior,
+            # a mano o por cron, arranca esta misma imagen. Y es el interruptor
+            # para volver atrás: se cambia esta línea por la anterior y `up -d`.
+            touch .env
+            grep -v '^MANITYPE_IMAGE=' .env > .env.nuevo || true
+            echo "MANITYPE_IMAGE=${{ needs.build.outputs.ref }}" >> .env.nuevo
+            mv .env.nuevo .env
+            chmod 600 .env
+
+            docker compose -f compose.prod.yml pull app
+            # La base no se recrea si no cambió: solo la app pasa a la imagen nueva.
+            # Al arrancar, la app migra y siembra (CMD del Dockerfile).
+            docker compose -f compose.prod.yml up -d
+
+            # Se espera a que responda antes de dar el despliegue por bueno.
+            for i in $(seq 1 30); do
+              if docker compose -f compose.prod.yml exec -T app \
+                   wget -qO- http://127.0.0.1:3000/api/health >/dev/null 2>&1; then
+                echo "ManiType vivo tras ${i} intento(s)."
+                docker ps --filter name=manitype --format '{{.Names}}  {{.Image}}  {{.Status}}'
+                exit 0
+              fi
+              sleep 2
+            done
+            echo "ManiType no respondió al healthcheck." >&2
+            docker compose -f compose.prod.yml logs --tail 40 app >&2
+            exit 1

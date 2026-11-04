@@ -91,7 +91,12 @@ export async function buildApp(config: AppConfig, db: Db, options: BuildOptions 
         fontSrc: ["'self'", 'data:'],
         connectSrc: ["'self'", 'ws:', 'wss:'],
         objectSrc: ["'none'"],
-        frameAncestors: ["'none'"],
+        // Por defecto, nadie puede enmarcarlo. Si FRAME_ANCESTORS trae
+        // orígenes, se permiten SOLO esos (y el propio sitio).
+        frameAncestors:
+          config.frameAncestors.length > 0
+            ? ["'self'", ...config.frameAncestors]
+            : ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],
         // Solo con HTTPS: en HTTP (p. ej. red local) rompería la carga de recursos.
@@ -99,6 +104,11 @@ export async function buildApp(config: AppConfig, db: Db, options: BuildOptions 
       },
     },
     crossOriginEmbedderPolicy: false,
+    // X-Frame-Options no sabe decir «permite este otro origen»: solo
+    // DENY o SAMEORIGIN. Con un marco externo autorizado, dejarla puesta
+    // contradiría a la CSP, así que se retira y manda `frame-ancestors`,
+    // que es la cabecera moderna y la que sí distingue orígenes.
+    frameguard: config.frameAncestors.length > 0 ? false : undefined,
   });
   await app.register(rateLimit, { global: true, max: config.rateLimitMax, timeWindow: '1 minute' });
   await app.register(websocket, { options: { maxPayload: 1024 * 1024 } });

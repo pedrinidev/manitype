@@ -136,3 +136,20 @@
   .typing-hud { gap: var(--space-4); }
   .hud-main { font-size: 1.5rem; }
 }
+
+/* El teclado guía en pantallas BAJAS.
+   Las teclas medían 42 px tuvieran o no sitio. En una pantalla de 1366×768,
+   descontada la barra del navegador, quedan ~650 px: el teclado no cabía
+   junto al texto ni desplazando la página. Aquí se encoge con el alto
+   disponible, no con el ancho. Solo el teclado guía de las páginas de
+   práctica (lección, prueba, práctica, desafío): las teclas en miniatura de
+   la portada no se tocan. Por debajo de 761 px de ancho ya no se muestra. */
+@media (max-height: 800px) and (min-width: 761px) {
+  :is(.lesson-keyboard, .keyboard-slot) :is(.kb, .kb-row) { gap: 4px; }
+  :is(.lesson-keyboard, .keyboard-slot) .key { height: 34px; border-bottom-width: 2px; }
+}
+@media (max-height: 680px) and (min-width: 761px) {
+  :is(.lesson-keyboard, .keyboard-slot) .key { height: 28px; font-size: 0.74rem; border-radius: 6px; }
+  :is(.lesson-keyboard, .keyboard-slot) .key .k-shift { font-size: 0.55rem; }
+  :is(.lesson-keyboard, .keyboard-slot) .key.homing::after { bottom: 3px; }
+}

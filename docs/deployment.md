@@ -29,7 +29,32 @@ En `.env`: `DB_DRIVER=pglite` y, para conservar datos, `PGLITE_DATA_DIR=./.data/
 | `npm run test:e2e` | Pruebas de interfaz (Playwright, instancia aislada). |
 | `npm run db:migrate` / `db:seed` | Migraciones / datos iniciales (idempotentes). |
 
-## Producción con Docker Compose
+## Producción en pedrinidev.com (push → GitHub Actions → droplet)
+
+Así se despliega **de verdad**: `.github/workflows/deploy.yml` corre en cada
+push a `main` —tipos, pruebas, detector de secretos—, construye la imagen,
+la publica en GHCR y el droplet solo la descarga y la levanta con
+`infra/compose.prod.yml` en `/srv/manitype`. El droplet no compila nada: lo
+comparte con el portafolio y construir allí le quitaría la memoria.
+
+`infra/compose.prod.yml`:
+
+- **Sin puertos publicados.** La app entra en la red del portafolio
+  (`mysite_internal`) y solo su Nginx la alcanza; Postgres queda en una red
+  propia. Un `3000:3000` la dejaría abierta a internet por http: Docker salta
+  las reglas de `ufw`.
+- **Topes de memoria** (app 256 MB, Postgres 160 MB), `NODE_OPTIONS` y
+  `shared_buffers=64MB`: medido con carga extrema, 106 MB de pico entre los dos.
+- `COOKIE_SECURE` y `TRUST_PROXY` fijos; Nginx **sobrescribe**
+  `X-Forwarded-For` con la IP real, así que no se puede falsificar.
+- `FRAME_ANCESTORS` con el portafolio con y sin `www`.
+
+Preparación única, primer despliegue, comprobación y vuelta atrás: ver
+`docs/deployment.md`, sección 11, en el repositorio del portafolio. La
+primera vez, el paquete de GHCR nace privado: hay que hacerlo público para que
+el droplet lo descargue.
+
+## Producción con Docker Compose (genérico)
 ```bash
 cp .env.example .env   # valores reales: POSTGRES_PASSWORD, SEED_ADMIN_*, APP_ORIGINS=https://tu-dominio
 docker compose --profile prod up -d --build

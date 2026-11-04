@@ -15,6 +15,13 @@ const EnvSchema = z
     DATABASE_URL: z.string().optional(),
     PGLITE_DATA_DIR: z.string().optional(),
     APP_ORIGINS: z.string().default('http://localhost:5173,http://localhost:3000'),
+    // Quién puede mostrar ManiType dentro de un marco.
+    //
+    // Vacío = nadie, que es el valor por defecto y la postura segura: un
+    // sitio con sesión iniciada dentro de un marco ajeno es la receta del
+    // secuestro de clics. Se rellena solo para incrustarlo en un sitio
+    // propio, y con la lista exacta de orígenes permitidos — nunca con '*'.
+    FRAME_ANCESTORS: z.string().default(''),
     COOKIE_SECURE: bool.optional(),
     TRUST_PROXY: bool.default(false),
     SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
@@ -39,6 +46,8 @@ export interface AppConfig {
   logLevel: string;
   db: { driver: 'pg' | 'pglite'; url?: string; dataDir?: string };
   origins: string[];
+  /** Orígenes autorizados a enmarcar el sitio. Vacío = ninguno. */
+  frameAncestors: string[];
   cookieSecure: boolean;
   trustProxy: boolean;
   sessionTtlDays: number;
@@ -56,6 +65,51 @@ export interface AppConfig {
  */
 export const EXAMPLE_SECRETS = ['cambia-esta-contraseña-larga', 'manitype_dev'];
 export const MIN_ADMIN_PASSWORD_LENGTH = 12;
+
+/**
+ * Orígenes autorizados a mostrar la web dentro de un marco (`FRAME_ANCESTORS`).
+ *
+ * Esta lista abre una excepción a `frame-ancestors 'none'`, la defensa contra
+ * el secuestro de clics. Un error aquí no rompe nada visible: deja la puerta
+ * abierta en silencio. Por eso solo se aceptan ORÍGENES COMPLETOS y
+ * explícitos. Un `*`, un `https:` a secas o un comodín de subdominio
+ * autorizarían a cualquiera; una ruta, un espacio o un `;` delatan que el
+ * valor no es lo que se cree — y un `;` llegaría a partir la cabecera CSP en
+ * dos directivas.
+ *
+ * En producción, solo https: un origen http puede ser suplantado en la red.
+ */
+export function parseFrameAncestors(raw: string, production: boolean): string[] {
+  const entries = raw
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return entries.map((entry) => {
+    const invalid = new Error(
+      `Configuración inválida: FRAME_ANCESTORS «${entry}» no es un origen completo y explícito (p. ej. https://pedrinidev.com)`,
+    );
+    let url: URL;
+    try {
+      url = new URL(entry);
+    } catch {
+      throw invalid;
+    }
+    const isOrigin =
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      /^[a-z0-9.-]+$/i.test(url.hostname) &&
+      url.pathname === '/' &&
+      !url.search &&
+      !url.hash &&
+      !url.username &&
+      !url.password &&
+      !/\s/.test(entry);
+    if (!isOrigin) throw invalid;
+    if (production && url.protocol !== 'https:') {
+      throw new Error(`Configuración inválida: FRAME_ANCESTORS «${entry}»: en producción solo se admiten orígenes https`);
+    }
+    return url.origin;
+  });
+}
 
 /** Carga `.env` si existe (sin sobrescribir variables ya definidas). */
 export function loadDotEnv(path = '.env'): void {
@@ -88,6 +142,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     logLevel: env.LOG_LEVEL,
     db: { driver: env.DB_DRIVER, url: env.DATABASE_URL, dataDir: env.PGLITE_DATA_DIR },
     origins: env.APP_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean),
+    frameAncestors: parseFrameAncestors(env.FRAME_ANCESTORS, env.NODE_ENV === 'production'),
     cookieSecure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
     trustProxy: env.TRUST_PROXY,
     sessionTtlDays: env.SESSION_TTL_DAYS,

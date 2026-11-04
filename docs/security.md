@@ -15,6 +15,8 @@
 | CSWSH (WebSocket) | La conexión de carreras exige `Origin` permitido y una identidad: sesión o cookie de invitado `mt_guest`. |
 | Abuso | `@fastify/rate-limit`: global y por ruta (auth, pruebas, juegos, salas, identidad de invitado). Una sala en espera por identidad y máx. 10 por IP. Límite de cuerpo 256 KB (1 MB para registros de pulsaciones). |
 | Cabeceras | `@fastify/helmet`: CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`, HSTS. |
+| Marco (`<iframe>`) | Por defecto `frame-ancestors 'none'` + `X-Frame-Options`. `FRAME_ANCESTORS` abre la excepción a orígenes concretos (`'self'` + la lista) y quita `X-Frame-Options`, que no sabe nombrar a un tercero. `parseFrameAncestors()` rechaza al arrancar todo lo que no sea un origen completo y explícito —`*`, `https:`, comodines, rutas, `;`— y en producción exige https. Pruebas: `frame.test.ts`, `config.test.ts`. |
+| Aviso a la página contenedora | Dentro de un marco, `app/embed.ts` envía la ruta y el título por `postMessage` **solo al origen que contiene a ManiType** (`ancestorOrigins`, o el del referrer, guardado en `sessionStorage`), nunca a `*`: la ruta puede llevar el código de una carrera o un nombre de usuario. Si el origen no se puede determinar con certeza, no se envía nada. |
 | Entradas | `zod` en todos los cuerpos, parámetros y consultas (`.strict()` rechaza campos desconocidos). Restricciones `CHECK` en la base de datos como segunda barrera. |
 | Archivos estáticos | Servidor propio con normalización de rutas y confinamiento a la carpeta de build (sin *path traversal*). |
 
