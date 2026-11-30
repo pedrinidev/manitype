@@ -97,13 +97,21 @@ Los juegos deben ser cómodos para cualquier persona:
 - **Reglas que se entienden al instante** y escenas ilustradas propias.
 - Respetan `prefers-reduced-motion`.
 
+### Portadas de los juegos
+- `features/games/covers.ts` dibuja una portada ilustrada por juego con su propio arte (`gameCover(slug, size)`): pista con los coches de Typing Rally, cometas con palabras en el cielo y la heladería con clientes pidiendo. Cada una enseña la mecánica con una palabra a medio escribir.
+- Se usa en la tarjeta de Juegos (`tile`), en la portada de inicio (`mini`) y en la pantalla de inicio de cada juego (`hero`, con animación suave). Al pasar el ratón o con el foco, la escena se mueve; respeta `prefers-reduced-motion`.
+- Es SVG y CSS (`styles/covers.css`, medidas en unidades de contenedor): sin archivos de imagen, se ve igual en cualquier ruta o subcarpeta donde se publique y en todos los temas. Es decorativa (`aria-hidden`): el nombre y la descripción del juego van en el texto de la tarjeta.
+- El arte compartido entre juegos y portadas (cometa y clientes) vive en `features/games/art.ts`; el coche, en `components/race/car.ts`.
+- Un juego nuevo sin portada propia muestra su icono hasta que se añada a `COVERS`.
+
 ### Opciones previas de un juego
 `GameModule.setup()` (opcional) devuelve un `{ el, values() }` que `GamePage` muestra en la pantalla de inicio; sus valores se mezclan con la configuración del juego al empezar. Con opciones en pantalla solo Intro inicia la partida.
 
 ### Añadir un videojuego
 1. Crear `features/games/<slug>.ts` que exporte un `GameModule` (`create(ctx) → { el, start, destroy }`).
 2. Registrarlo en `features/games/registry.ts`.
-3. Añadir la fila en la tabla `games` (seed o panel de administración) y, si procede, su función de puntuación en `core/games/scoring.ts`.
+3. Añadir su portada en `features/games/covers.ts` (opcional: sin ella se muestra el icono).
+4. Añadir la fila en la tabla `games` (seed o panel de administración) y, si procede, su función de puntuación en `core/games/scoring.ts`.
 
 ### Añadir un idioma
 1. Fila en `languages`, lista de palabras en `core/text/wordlists.ts` y combinaciones difíciles.

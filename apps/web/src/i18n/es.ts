@@ -237,6 +237,14 @@ const es = {
     served: 'Clientes servidos: {n}',
     summary: 'Nivel {level} · mejor racha: {combo} bolas',
   },
+  covers: {
+    rally: 'acelera escribiendo',
+    kite1: 'sol',
+    kite2: 'viento',
+    kite3: 'mar',
+    order1: 'menta',
+    order2: 'coco',
+  },
   kites: {
     sky: 'Cielo con cometas de palabras',
     typeHint: 'Escribe la palabra de una cometa',

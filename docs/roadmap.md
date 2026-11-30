@@ -24,7 +24,7 @@ Estado a 2026-11-02. "Probado" significa cubierto por pruebas automáticas (ver 
 | 9 Seguridad | ✅ Ver `security.md`. |
 | 11 Administración | ✅ Roles superadmin/admin/editor; usuarios, cursos, lecciones, ejercicios, textos, idiomas, juegos, desafíos, logros, certificados, reportes (resultados marcados y eventos de seguridad), auditoría y configuración general. |
 | 12 Contenido | ✅ Textos originales clasificados por idioma, dificultad, extensión, temática y tipo; administrables; soporte de textos con licencia (obliga a indicar licencia y atribución). |
-| 13 Pruebas | ✅ 138 pruebas automáticas (unitarias, integración, E2E y auditoría de accesibilidad con axe). Revisión de QA con 30 hallazgos corregidos (`qa.md`). |
+| 13 Pruebas | ✅ 162 pruebas automáticas (unitarias, integración, E2E y auditoría de accesibilidad con axe). Revisión de QA con 30 hallazgos corregidos (`qa.md`). |
 | 16 Entregables | ✅ Código, frontend, backend, PostgreSQL, migraciones, seed, autenticación, documentación técnica y de instalación, `.env.example`, pruebas, instrucciones locales y de despliegue (Docker), diagramas de arquitectura y ER, este registro. |
 
 ## Pendiente o limitado (documentado, sin eliminar del alcance)

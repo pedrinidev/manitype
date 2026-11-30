@@ -223,8 +223,6 @@
 /* ---------------------------------------------------------------- Juegos */
 .games-grid .game-tile { display: flex; flex-direction: column; gap: var(--space-2); }
 .game-tile p { flex: 1; }
-.game-art { display: grid; place-items: center; height: 140px; border-radius: var(--r-md); margin-bottom: var(--space-3); background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%), radial-gradient(circle at 70% 70%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent 60%), var(--surface-2); color: var(--text); }
-.game-art.big { height: 180px; width: 100%; }
 .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-5); align-items: start; }
 .game-stage { min-height: 460px; }
 .game-start { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); text-align: center; }

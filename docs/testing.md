@@ -5,8 +5,8 @@
 | Suite | Herramienta | Pruebas | Resultado |
 |---|---|---|---|
 | Núcleo (`packages/core/test`) | Vitest | 53 | ✅ todas pasan |
-| API – integración (`apps/api/test`) | Vitest + Fastify `inject` + PostgreSQL embebido (PGlite) + WebSocket real | 44 | ✅ todas pasan |
-| Web – unitarias (`apps/web/test`) | Vitest + happy-dom | 20 | ✅ todas pasan |
+| API – integración (`apps/api/test`) | Vitest + Fastify `inject` + PostgreSQL embebido (PGlite) + WebSocket real | 59 | ✅ todas pasan |
+| Web – unitarias (`apps/web/test`) | Vitest + happy-dom | 29 | ✅ todas pasan |
 | Web – interfaz E2E (`apps/web/e2e`) | Playwright + Google Chrome, instancia aislada (incluye axe-core WCAG 2.1 AA y teclado) | 21 | ✅ todas pasan |
 | Tipos | `tsc` (strict) en core, API y web | — | ✅ sin errores |
 | Build de producción | `npm run build` + servidor con CSP estricta | — | ✅ sin errores de consola |
@@ -36,6 +36,7 @@ Las pruebas E2E no tocan la base de datos de desarrollo: usan PostgreSQL embebid
 | Casos extremos | registros vacíos/desordenados/caracteres de control, ritmos inhumanos o robóticos, resultados más rápidos que el reloj del servidor, sesiones caducadas o reutilizadas, textos personalizados con HTML, perfiles privados |
 | Multijugador | `api/test/races.test.ts` (WebSocket real, posiciones, descalificación, invitados: cookie, apodos, validación sin persistencia) y `web/e2e/race.spec.ts` (usuario registrado contra invitado en dos navegadores) |
 | Typing Rally | `core/test/rules.test.ts` (rivales, puntos, niveles, distancias), `core/test/metrics.test.ts` (Retroceso ignorado en modo bloquear), `web/test/raceTrack.test.ts` (pista, semáforo, sin retroceso), `guest.spec.ts` (nivel elegido, error corregido, victoria y selector al repetir) |
+| Portadas de los juegos | `web/test/covers.test.ts` (escena propia por juego, mismo arte que el juego, tamaños, icono de reserva) y `e2e/a11y.spec.ts` (Juegos, inicio y pantallas de inicio sin infracciones WCAG) |
 | Cometas de Palabras | `core/test/rules.test.ts` (puntos, combo, oleadas, plausibilidad), `guest.spec.ts` (atrapar una cometa sin estallidos, perder las vidas, récord) |
 | Heladería de Palabras | `core/test/rules.test.ts` (niveles, propinas, rapidez, plausibilidad), `account.spec.ts` (servir dos clientes, cierre al perder las estrellas, puntuación guardada y ranking) |
 | Academia, desafíos, juegos, certificados | `results.test.ts`, `guest.spec.ts` (también desafío como invitado), `account.spec.ts` |

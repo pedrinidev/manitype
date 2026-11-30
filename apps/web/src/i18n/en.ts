@@ -237,6 +237,14 @@ const en: DictShape<typeof es> = {
     served: 'Customers served: {n}',
     summary: 'Level {level} · best streak: {combo} scoops',
   },
+  covers: {
+    rally: 'type to speed up',
+    kite1: 'sun',
+    kite2: 'wind',
+    kite3: 'sea',
+    order1: 'mint',
+    order2: 'lemon',
+  },
   kites: {
     sky: 'Sky full of word kites',
     typeHint: 'Type the word on a kite',

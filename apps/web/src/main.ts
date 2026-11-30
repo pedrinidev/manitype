@@ -9,6 +9,7 @@ import './styles/pages.css';
 import './styles/race.css';
 import './styles/kites.css';
 import './styles/icecream.css';
+import './styles/covers.css';
 import { createLayout } from './app/layout';
 import { startRouter } from './app/router';
 import { routes } from './app/routes';

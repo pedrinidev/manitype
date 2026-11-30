@@ -11,7 +11,8 @@ import { describeError } from '../../components/ui';
 import { pick, t } from '../../lib/i18n';
 import { gamesApi } from '../../services/api';
 import type { GameInfo, GameSubmitOutcome } from '../../services/types';
-import { GAME_ICONS, GAME_REGISTRY } from './registry';
+import { gameCover } from './covers';
+import { GAME_REGISTRY } from './registry';
 import type { GameInstance, GameResult, GameSetup } from './types';
 
 const GamePage: PageFactory = async ({ params }) => {
@@ -60,7 +61,7 @@ const GamePage: PageFactory = async ({ params }) => {
       h(
         'div',
         { class: 'game-start' },
-        setup ? null : h('div', { class: 'game-art big', attrs: { 'aria-hidden': 'true' } }, icon(GAME_ICONS[slug] ?? 'gamepad', 64)),
+        gameCover(slug, 'hero'),
         h('p', { class: 'muted' }, pick(info.description)),
         setup?.el ?? null,
         startButton,

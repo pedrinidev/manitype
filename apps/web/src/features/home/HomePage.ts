@@ -10,7 +10,7 @@ import { h, replace } from '../../lib/dom';
 import { compact, flag, num, percent } from '../../lib/format';
 import { pick, t, type MessageKey } from '../../lib/i18n';
 import { competeApi, gamesApi, statsApi } from '../../services/api';
-import { GAME_ICONS } from '../games/registry';
+import { gameCover } from '../games/covers';
 
 const FEATURES: { icon: string; title: MessageKey; text: MessageKey; href: string }[] = [
   { icon: 'book', title: 'home.features.learnTitle', text: 'home.features.learnText', href: '/learn' },
@@ -136,7 +136,7 @@ const HomePage: PageFactory = () => {
   const gamesGrid = h('div', { class: 'grid-3' });
   void loadInto(gamesGrid, () => gamesApi.list(), ({ games }) =>
     games.map((game) =>
-      h('a', { href: `/games/${game.slug}`, class: 'card card-link game-card' }, h('span', { class: 'feature-icon' }, icon(GAME_ICONS[game.slug] ?? 'gamepad', 22)), h('h3', null, pick(game.name)), h('p', { class: 'muted' }, pick(game.description))),
+      h('a', { href: `/games/${game.slug}`, class: 'card card-link game-card' }, gameCover(game.slug, 'mini'), h('h3', null, pick(game.name)), h('p', { class: 'muted' }, pick(game.description))),
     ),
   );
 

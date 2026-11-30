@@ -9,9 +9,10 @@
  */
 import { KITES, comboMultiplier, kiteWordPoints, kitesInWave } from '@manitype/core';
 import { BACKSPACE, DELETE_WORD, createInputCapture } from '../../components/typing/inputCapture';
-import { h, replace, s } from '../../lib/dom';
+import { h, replace } from '../../lib/dom';
 import { num } from '../../lib/format';
 import { t } from '../../lib/i18n';
+import { kiteShape } from './art';
 import { KeystrokeCounter, type GameContext, type GameInstance, type GameModule } from './types';
 
 const COLORS = ['#ff6b6b', '#fcc419', '#51cf66', '#4dabf7', '#cc5de8', '#ff922b', '#f06595', '#20c997'];
@@ -36,28 +37,6 @@ interface Kite {
   typed: number;
   heart: boolean;
   color: string;
-}
-
-/** Cometa de rombo con cuatro paños, varillas y cola con lacitos; el color llega por --kite. */
-function kiteShape(heart: boolean): SVGSVGElement {
-  return s(
-    'svg',
-    { class: 'kt-shape', viewBox: '0 0 100 170', 'aria-hidden': 'true', focusable: 'false' },
-    s(
-      'g',
-      { class: 'kt-tail' },
-      s('path', { class: 'kt-string', d: 'M50 122c-7 9 7 15 0 24s7 13 0 22' }),
-      s('path', { class: 'kt-bow kt-bow-a', d: 'M50 136l-9-5v10zM50 136l9-5v10z' }),
-      s('path', { class: 'kt-bow kt-bow-b', d: 'M50 154l-8-4.5v9zM50 154l8-4.5v9z' }),
-    ),
-    s('path', { class: 'kt-panel kt-dark', d: 'M50 6L8 46h42z' }),
-    s('path', { class: 'kt-panel kt-light', d: 'M50 6l42 40H50z' }),
-    s('path', { class: 'kt-panel kt-light', d: 'M8 46l42 76V46z' }),
-    s('path', { class: 'kt-panel kt-dark', d: 'M92 46l-42 76V46z' }),
-    s('path', { class: 'kt-edge', d: 'M50 6l42 40-42 76L8 46z' }),
-    s('path', { class: 'kt-spar', d: 'M50 6v116M8 46h84' }),
-    heart ? s('path', { class: 'kt-heart', d: 'M50 33c-6-4-10-7-10-11 0-3 2-5 5-5 2 0 4 1 5 3 1-2 3-3 5-3 3 0 5 2 5 5 0 4-4 7-10 11z' }) : null,
-  );
 }
 
 const kites: GameModule = {

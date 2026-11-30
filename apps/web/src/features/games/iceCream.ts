@@ -9,16 +9,15 @@
  */
 import { ICE_CREAM, comboMultiplier, iceCreamLevel, scoopPoints } from '@manitype/core';
 import { BACKSPACE, DELETE_WORD, createInputCapture } from '../../components/typing/inputCapture';
-import { h, replace, s } from '../../lib/dom';
+import { h, replace } from '../../lib/dom';
 import { num } from '../../lib/format';
 import { t } from '../../lib/i18n';
+import { ACCESSORIES, personShape } from './art';
 import { KeystrokeCounter, type GameContext, type GameInstance, type GameModule } from './types';
 
 const FLAVORS = ['#ff8fab', '#63e6be', '#a9744f', '#fff3bf', '#ffa94d', '#b197fc', '#ffe066', '#99e9f2'];
 const BODIES = ['#ffd8a8', '#c5f6fa', '#d3f9d8', '#e5dbff', '#ffdeeb', '#fff3bf', '#d0ebff'];
 const SHIRTS = ['#4dabf7', '#ff8787', '#51cf66', '#9775fa', '#ffa94d', '#20c997', '#f06595'];
-const ACCESSORIES = ['cap', 'bow', 'glasses', 'beanie', 'none'] as const;
-type Accessory = (typeof ACCESSORIES)[number] | 'chef';
 
 interface OrderItem {
   word: string;
@@ -42,37 +41,6 @@ interface Customer {
 }
 
 const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
-
-/** Cliente: figura redonda con camiseta, cara expresiva y un complemento. */
-function personShape(accessory: Accessory): SVGSVGElement {
-  const extras: Record<Accessory, SVGElement[]> = {
-    cap: [s('path', { class: 'ic-acc', d: 'M18 30c2-12 12-18 22-18s20 6 22 18z' }), s('path', { class: 'ic-acc', d: 'M50 28h20c2 0 2 4 0 4H50z' })],
-    bow: [s('path', { class: 'ic-acc', d: 'M40 14l-12-7v14zM40 14l12-7v14z' }), s('circle', { class: 'ic-acc-dark', cx: 40, cy: 14, r: 3.2 })],
-    glasses: [s('circle', { class: 'ic-glass', cx: 32, cy: 41, r: 7.5 }), s('circle', { class: 'ic-glass', cx: 48, cy: 41, r: 7.5 }), s('path', { class: 'ic-glass', d: 'M39.5 41h1' })],
-    beanie: [s('path', { class: 'ic-acc', d: 'M17 32c0-14 10-22 23-22s23 8 23 22z' }), s('circle', { class: 'ic-acc-light', cx: 40, cy: 8, r: 5 })],
-    none: [],
-    chef: [s('path', { class: 'ic-hat', d: 'M23 26c-7-2-9-11-2-15 2-7 11-9 15-4 4-5 15-3 16 4 7 1 9 11 2 15z' }), s('rect', { class: 'ic-hat', x: 23, y: 22, width: 34, height: 8, rx: 2 })],
-  };
-  return s(
-    'svg',
-    { class: 'ic-person-svg', viewBox: '0 0 80 96', 'aria-hidden': 'true', focusable: 'false' },
-    s('ellipse', { class: 'ic-shadow', cx: 40, cy: 92, rx: 24, ry: 4 }),
-    s('ellipse', { class: 'ic-foot', cx: 30, cy: 88, rx: 8, ry: 5 }),
-    s('ellipse', { class: 'ic-foot', cx: 50, cy: 88, rx: 8, ry: 5 }),
-    s('path', { class: 'ic-body', d: 'M40 16c16 0 26 12 26 30v24c0 10-8 18-18 18H32c-10 0-18-8-18-18V46c0-18 10-30 26-30z' }),
-    s('path', { class: 'ic-shirt', d: 'M14 62h52v8c0 10-8 18-18 18H32c-10 0-18-8-18-18z' }),
-    s('ellipse', { class: 'ic-cheek', cx: 26, cy: 50, rx: 4, ry: 2.6 }),
-    s('ellipse', { class: 'ic-cheek', cx: 54, cy: 50, rx: 4, ry: 2.6 }),
-    s('circle', { class: 'ic-eye', cx: 32, cy: 41, r: 5.2 }),
-    s('circle', { class: 'ic-eye', cx: 48, cy: 41, r: 5.2 }),
-    s('circle', { class: 'ic-pupil', cx: 33, cy: 42, r: 2.6 }),
-    s('circle', { class: 'ic-pupil', cx: 49, cy: 42, r: 2.6 }),
-    s('path', { class: 'ic-mouth ic-mouth-happy', d: 'M33 53q7 7 14 0' }),
-    s('path', { class: 'ic-mouth ic-mouth-neutral', d: 'M34 55h12' }),
-    s('path', { class: 'ic-mouth ic-mouth-waiting', d: 'M34 57q6-4 12 0' }),
-    ...extras[accessory],
-  );
-}
 
 const iceCream: GameModule = {
   create(ctx: GameContext): GameInstance {
